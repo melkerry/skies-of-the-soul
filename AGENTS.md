@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- SkyMood is a client-only, single-page diary: keep journal data in localStorage and Web Audio behind browser event/effect boundaries so SSR remains deterministic and no backend is required.
