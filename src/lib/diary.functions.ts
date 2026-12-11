@@ -16,7 +16,7 @@ const entrySchema = z.object({
   updatedAt: z.iso.datetime(),
 });
 
-type MoodEntryRow = Database["public"]["Tables"]["mood_entries"]["Row"];
+type MoodEntryRow = Omit<Database["public"]["Tables"]["mood_entries"]["Row"], "user_id">;
 
 function fromRow(row: MoodEntryRow): SkyEntry {
   return {
