@@ -48,6 +48,148 @@ export type Database = {
         }
         Relationships: []
       }
+      planner_events: {
+        Row: {
+          created_at: string
+          end_time: string
+          event_date: string
+          id: string
+          start_time: string
+          title: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          end_time: string
+          event_date: string
+          id?: string
+          start_time: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          end_time?: string
+          event_date?: string
+          id?: string
+          start_time?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      planner_goals: {
+        Row: {
+          created_at: string
+          id: string
+          progress: number
+          target_date: string
+          title: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          progress?: number
+          target_date: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          progress?: number
+          target_date?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      planner_habit_logs: {
+        Row: {
+          habit_id: string
+          id: string
+          log_date: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          habit_id: string
+          id?: string
+          log_date: string
+          user_id: string
+        }
+        Update: {
+          habit_id?: string
+          id?: string
+          log_date?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "planner_habit_logs_habit_id_fkey"
+            columns: ["habit_id"]
+            isOneToOne: false
+            referencedRelation: "planner_habits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      planner_habits: {
+        Row: {
+          created_at: string
+          id: string
+          title: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      planner_tasks: {
+        Row: {
+          completed: boolean
+          created_at: string
+          id: string
+          priority: string
+          task_date: string
+          title: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed?: boolean
+          created_at?: string
+          id?: string
+          priority?: string
+          task_date: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          completed?: boolean
+          created_at?: string
+          id?: string
+          priority?: string
+          task_date?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
