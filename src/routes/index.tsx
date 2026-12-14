@@ -1,5 +1,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import {
   CalendarDays,
   Check,
@@ -38,6 +40,9 @@ import {
 } from "@/lib/skymood";
 import { WeatherIcon } from "@/components/WeatherIcon";
 import { WeatherScene } from "@/components/WeatherScene";
+import { usePlannerSession } from "@/components/PlannerSession";
+import { fetchPlanner } from "@/lib/planner.functions";
+import { calendarPlansForDate } from "@/lib/planner";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -90,6 +95,17 @@ function SkyMoodApp() {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), 1);
   });
+  const { user, ready: accountReady } = usePlannerSession();
+  const fetchPlans = useServerFn(fetchPlanner);
+  const monthStart = toDateKey(visibleMonth);
+  const monthEnd = toDateKey(new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 0));
+  const plannerQuery = useQuery({
+    queryKey: ['planner', user?.id, monthStart, monthEnd],
+    queryFn: () => fetchPlans({ data: { start: monthStart, end: monthEnd } }),
+    enabled: accountReady && !!user && ready,
+    retry: 1,
+  });
+  const plannerData = user ? plannerQuery.data : undefined;
   const [soundOn, setSoundOn] = useState(false);
   const [volume, setVolume] = useState(0.35);
   const [burst, setBurst] = useState(0);
@@ -108,6 +124,8 @@ function SkyMoodApp() {
   const selectedMoodInfo = getMood(selectedMood);
   const todayEntry = entries.find((entry) => entry.date === todayKey);
   const memoryEntry = memoryDate ? entries.find((entry) => entry.date === memoryDate) : undefined;
+  const memoryPlans = calendarPlansForDate(plannerData, memoryDate ?? '');
+  const futureMemory = !!memoryDate && memoryDate > todayKey;
 
   useEffect(() => {
     let stored: SkyEntry[] | null = null;
@@ -229,7 +247,7 @@ function SkyMoodApp() {
   }
 
   function saveMemory() {
-    if (!memoryDate) return;
+    if (!memoryDate || memoryDate > todayKey) return;
     const timestamp = new Date().toISOString();
     const existing = entries.find((entry) => entry.date === memoryDate);
     const saved: SkyEntry = {
@@ -337,6 +355,11 @@ function SkyMoodApp() {
           />
         </div>
       </header>
+
+      <nav className="diary-planner-nav" aria-label="SkyMood pages">
+        <Link to="/" className="soft-button is-active">Mood diary</Link>
+        <Link to="/planner" className="soft-button">Digital planner</Link>
+      </nav>
 
       <main className="main-content">
         <section className="intro" aria-labelledby="check-in-heading">
@@ -537,7 +560,7 @@ function SkyMoodApp() {
                 <CalendarDays size={14} /> Your sky collection
               </p>
               <h2 id="calendar-heading">A month of little moments</h2>
-              <p>Tap a day to revisit its story or add a missing sky.</p>
+              <p>Tap a day to see its sky and plans. Tasks, events, goal dates and habit check-ins appear automatically.</p>
             </div>
             <div className="calendar-actions">
               <button
@@ -572,7 +595,6 @@ function SkyMoodApp() {
               type="button"
               className="icon-button"
               aria-label="Next month"
-              disabled={visibleMonthIndex >= currentMonthIndex}
               onClick={() =>
                 setVisibleMonth((month) => new Date(month.getFullYear(), month.getMonth() + 1, 1))
               }
@@ -590,6 +612,10 @@ function SkyMoodApp() {
             )}
           </div>
 
+          {!user && <p className="calendar-planner-status">Sign in from the <Link to="/planner">digital planner</Link> to see your plans here.</p>}
+          {user && plannerQuery.isPending && <p className="calendar-planner-status" role="status">Gathering your calendar plans…</p>}
+          {user && plannerQuery.isError && <p className="calendar-planner-status" role="alert">Your plans could not be loaded. <button className="text-button" onClick={() => void plannerQuery.refetch()}>Retry calendar plans</button></p>}
+
           <div className="calendar-grid weekdays" aria-hidden="true">
             {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => (
               <span key={day}>{day}</span>
@@ -604,14 +630,15 @@ function SkyMoodApp() {
               const key = toDateKey(date);
               const entry = entryMap.get(key);
               const isFuture = key > todayKey;
+              const plans = calendarPlansForDate(plannerData, key);
               return (
                 <button
                   type="button"
                   key={key}
-                  className={`day-cell ${entry ? `has-entry day-${entry.mood}` : "is-empty"} ${key === todayKey ? "is-today" : ""}`}
+                  className={`day-cell ${entry ? `has-entry day-${entry.mood}` : "is-empty"} ${plans.length ? "has-plans" : ""} ${key === todayKey ? "is-today" : ""}`}
                   onClick={() => openMemory(key)}
-                  disabled={isFuture}
-                  aria-label={`${memoryDateFormatter.format(date)}${entry ? `, ${getMood(entry.mood).name}` : ", no sky logged"}`}
+                  disabled={isFuture && plans.length === 0}
+                  aria-label={`${memoryDateFormatter.format(date)}${entry ? `, ${getMood(entry.mood).name}` : ", no sky logged"}${plans.length ? `, ${plans.length} plans: ${plans.map(plan => plan.title).join(', ')}` : ''}`}
                 >
                   <span className="day-number">{date.getDate()}</span>
                   {entry ? (
@@ -620,6 +647,7 @@ function SkyMoodApp() {
                     <span className="empty-day-mark">{isFuture ? "·" : "+"}</span>
                   )}
                   {entry?.isSample && <span className="sample-dot" title="Sample memory" />}
+                  {plans.length > 0 && <span className="calendar-plan-preview"><span className="calendar-plan-count">{plans.length} {plans.length === 1 ? 'plan' : 'plans'}</span><span className="calendar-plan-title">{plans[0]?.title}</span></span>}
                 </button>
               );
             })}
@@ -669,14 +697,17 @@ function SkyMoodApp() {
                       ? getMood(memoryEntry.mood).name
                       : memoryEntry
                         ? "Edit this sky"
-                        : "A blank little sky"}
+                        : futureMemory ? "Plans for this day" : "A blank little sky"}
                   </Dialog.Title>
                   <Dialog.Description>
                     {memoryDateFormatter.format(fromDateKey(memoryDate))}
                   </Dialog.Description>
                 </div>
 
-                {memoryEntry && !memoryEditing ? (
+                {memoryPlans.length > 0 && <section className="calendar-day-plans" aria-label="Plans for this day"><h3>Plans for this day</h3><ul>{memoryPlans.map(plan => <li key={`${plan.kind}-${plan.id}`}><span>{plan.completed ? <Check size={15} /> : <CalendarDays size={15} />}</span><div><strong>{plan.title}</strong><small>{plan.detail}</small></div></li>)}</ul><Link to="/planner" search={{ date: memoryDate }} className="soft-button" onClick={closeMemory}>Open this day in planner</Link></section>}
+                {futureMemory && <p className="calendar-planner-status">Your plans are ready. Add a mood check-in when this day arrives.</p>}
+
+                {!futureMemory && (memoryEntry && !memoryEditing ? (
                   <div className="polaroid">
                     <div className={`polaroid-art sky-${memoryEntry.mood}`}>
                       <WeatherIcon mood={memoryEntry.mood} />
@@ -745,9 +776,9 @@ function SkyMoodApp() {
                       ))}
                     </div>
                   </div>
-                )}
+                ))}
 
-                {deleteArmed ? (
+                {!futureMemory && (deleteArmed ? (
                   <div className="delete-confirm">
                     <p>Clear this memory forever?</p>
                     <div>
@@ -808,7 +839,7 @@ function SkyMoodApp() {
                       )}
                     </div>
                   </div>
-                )}
+                ))}
               </>
             )}
           </Dialog.Content>

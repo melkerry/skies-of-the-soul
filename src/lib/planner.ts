@@ -28,3 +28,21 @@ export function shiftDate(date: string, offset: number): string {
 export function habitWeekCount(logs: { habit_id: string; log_date: string }[], habitId: string, week: string[]): number {
   return new Set(logs.filter(log => log.habit_id === habitId && week.includes(log.log_date)).map(log => log.log_date)).size;
 }
+
+export type CalendarPlan = { id: string; kind: PlannerKind; title: string; detail: string; completed: boolean };
+type CalendarPlannerData = {
+  tasks: { id: string; title: string; task_date: string; completed: boolean }[];
+  events: { id: string; title: string; event_date: string; start_time: string; end_time: string }[];
+  goals: { id: string; title: string; target_date: string; progress: number }[];
+  habits: { id: string; title: string }[];
+  logs: { habit_id: string; log_date: string }[];
+};
+export function calendarPlansForDate(data: CalendarPlannerData | undefined, date: string): CalendarPlan[] {
+  if (!data) return [];
+  return [
+    ...data.events.filter(item => item.event_date === date).map(item => ({ id:item.id, kind:'event' as const, title:item.title, detail:`${item.start_time.slice(0,5)}–${item.end_time.slice(0,5)}`, completed:false })),
+    ...data.tasks.filter(item => item.task_date === date).map(item => ({ id:item.id, kind:'task' as const, title:item.title, detail:item.completed ? 'Task · Done' : 'Task', completed:item.completed })),
+    ...data.goals.filter(item => item.target_date === date).map(item => ({ id:item.id, kind:'goal' as const, title:item.title, detail:`Goal · ${item.progress}%`, completed:item.progress === 100 })),
+    ...data.habits.filter(item => data.logs.some(log => log.habit_id === item.id && log.log_date === date)).map(item => ({ id:item.id, kind:'habit' as const, title:item.title, detail:'Habit · Checked in', completed:true })),
+  ];
+}

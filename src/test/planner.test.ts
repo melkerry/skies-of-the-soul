@@ -1,6 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { eventInput, goalInput, habitWeekCount, plannerDate, taskInput, weekDates } from '@/lib/planner';
+import { calendarPlansForDate, eventInput, goalInput, habitWeekCount, plannerDate, taskInput, weekDates } from '@/lib/planner';
 describe('digital planner rules', () => {
+  it('automatically places dated planner details on the matching calendar day', () => {
+    const data = {
+      tasks:[{ id:'t',title:'Walk',task_date:'2026-12-14',completed:true },{ id:'other',title:'Tomorrow',task_date:'2026-12-15',completed:false }],
+      events:[{ id:'e',title:'Meet',event_date:'2026-12-14',start_time:'09:00:00',end_time:'10:00:00' }],
+      goals:[{ id:'g',title:'Read',target_date:'2026-12-14',progress:60 }],
+      habits:[{ id:'h',title:'Water' },{ id:'unchecked',title:'Stretch' }],
+      logs:[{ habit_id:'h',log_date:'2026-12-14' },{ habit_id:'h',log_date:'2026-12-14' }],
+    };
+    expect(calendarPlansForDate(data,'2026-12-14')).toEqual([
+      { id:'e',kind:'event',title:'Meet',detail:'09:00–10:00',completed:false },
+      { id:'t',kind:'task',title:'Walk',detail:'Task · Done',completed:true },
+      { id:'g',kind:'goal',title:'Read',detail:'Goal · 60%',completed:false },
+      { id:'h',kind:'habit',title:'Water',detail:'Habit · Checked in',completed:true },
+    ]);
+    expect(calendarPlansForDate(data,'2026-12-15').map(plan => plan.title)).toEqual(['Tomorrow']);
+    expect(calendarPlansForDate(undefined,'2026-12-14')).toEqual([]);
+  });
   it('groups a weekly schedule from Monday through Sunday across a year boundary', () => {
     expect(weekDates('2027-01-03')).toEqual(['2026-12-28','2026-12-29','2026-12-30','2026-12-31','2027-01-01','2027-01-02','2027-01-03']);
   });
