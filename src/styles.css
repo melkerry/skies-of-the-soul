@@ -2424,6 +2424,13 @@ textarea:focus {
 .calendar-day-plans strong { display: block; overflow-wrap: anywhere; font-size: .9rem; }
 .calendar-day-plans small { display: block; color: var(--muted-foreground); }
 .planner-nav, .planner-account-actions, .planner-date-controls, .planner-week-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.planner-header { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); }
+.planner-header .brand { justify-self: start; }
+.planner-nav { grid-column: 2; justify-content: center; }
+@media (max-width: 900px) {
+  .planner-header { grid-template-columns: minmax(0,1fr); }
+  .planner-nav { grid-column: 1; justify-self: center; }
+}
 .planner-art .weather-art { width: 140px; height: 140px; }
 .planner-account-strip, .planner-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 16px; margin-bottom: 20px; border-radius: 18px; background: var(--glass-soft); }
 .planner-account-strip > span { display: flex; align-items: center; gap: 8px; }
