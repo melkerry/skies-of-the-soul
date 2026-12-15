@@ -5,15 +5,17 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
 import type { MoodId, SkyEntry } from "./skymood";
 import { SKY_TAGS } from "./skymood";
+import { plannerDate } from "./planner";
 
 const moodSchema = z.enum(["sunny", "breezy", "rain", "star", "cloudy", "rainbow"]);
 const tagSchema = z.enum(["cozy-drink", "music", "nature", "tired", "proud", "overthinking"]);
 const entrySchema = z.object({
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  date: plannerDate,
   mood: moodSchema,
   note: z.string().max(280),
   tags: z.array(tagSchema).max(SKY_TAGS.length),
-  updatedAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime({ offset: true }),
+  deletedAt: z.iso.datetime({ offset: true }).nullable(),
 });
 
 type MoodEntryRow = Omit<Database["public"]["Tables"]["mood_entries"]["Row"], "user_id">;
@@ -28,6 +30,7 @@ function fromRow(row: MoodEntryRow): SkyEntry {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     isSample: false,
+    deletedAt: row.deleted_at,
   };
 }
 
@@ -36,17 +39,24 @@ export const fetchDiaryEntries = createServerFn({ method: "GET" })
   .handler(async ({ context }): Promise<SkyEntry[]> => {
     const { data, error } = await context.supabase
       .from("mood_entries")
-      .select("id, entry_date, mood, note, tags, created_at, updated_at")
+      .select("id, entry_date, mood, note, tags, created_at, updated_at, deleted_at")
       .eq("user_id", context.userId)
       .order("entry_date", { ascending: true })
-      .limit(5000);
-
-    if (error) {
-      console.error("Could not read diary entries", error);
-      throw new Error("Your synced diary could not be loaded.");
+      .gt("entry_date", "0001-01-01")
+      .limit(500);
+    if (error) throw new Error("Your synced diary could not be loaded.");
+    const all = data.map(fromRow);
+    let last = data.at(-1)?.entry_date;
+    while (last) {
+      const page = await context.supabase.from("mood_entries")
+        .select("id, entry_date, mood, note, tags, created_at, updated_at, deleted_at")
+        .eq("user_id", context.userId).gt("entry_date", last)
+        .order("entry_date", { ascending: true }).limit(500);
+      if (page.error) throw new Error("Your synced diary could not be loaded.");
+      all.push(...page.data.map(fromRow));
+      last = page.data.at(-1)?.entry_date;
     }
-
-    return data.map(fromRow);
+    return all;
   });
 
 export const saveDiaryEntries = createServerFn({ method: "POST" })
@@ -60,12 +70,13 @@ export const saveDiaryEntries = createServerFn({ method: "POST" })
       note: entry.note,
       tags: entry.tags,
       updated_at: entry.updatedAt,
+      deleted_at: entry.deletedAt,
     }));
 
     const { data: saved, error } = await context.supabase
       .from("mood_entries")
       .upsert(rows, { onConflict: "user_id,entry_date" })
-      .select("id, entry_date, mood, note, tags, created_at, updated_at");
+      .select("id, entry_date, mood, note, tags, created_at, updated_at, deleted_at");
 
     if (error) {
       console.error("Could not save diary entries", error);
@@ -75,20 +86,3 @@ export const saveDiaryEntries = createServerFn({ method: "POST" })
     return saved.map(fromRow);
   });
 
-export const deleteDiaryEntry = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }))
-  .handler(async ({ data, context }): Promise<{ deleted: true }> => {
-    const { error } = await context.supabase
-      .from("mood_entries")
-      .delete()
-      .eq("user_id", context.userId)
-      .eq("entry_date", data.date);
-
-    if (error) {
-      console.error("Could not delete diary entry", error);
-      throw new Error("Your diary change could not be synced.");
-    }
-
-    return { deleted: true };
-  });

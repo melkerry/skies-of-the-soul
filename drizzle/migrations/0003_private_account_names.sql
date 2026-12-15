@@ -1,0 +1,11 @@
+CREATE TABLE public.profiles (id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE, display_name text NOT NULL DEFAULT '' CHECK (char_length(display_name) <= 100));
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+GRANT SELECT ON public.profiles TO authenticated;
+GRANT UPDATE (display_name) ON public.profiles TO authenticated;
+GRANT ALL ON public.profiles TO service_role;
+CREATE POLICY "Owners read their profile" ON public.profiles FOR SELECT TO authenticated USING (id = (select auth.uid()));
+CREATE POLICY "Owners update their profile" ON public.profiles FOR UPDATE TO authenticated USING (id = (select auth.uid())) WITH CHECK (id = (select auth.uid()));
+CREATE FUNCTION public.create_skymood_profile() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$ BEGIN INSERT INTO public.profiles(id, display_name) VALUES (NEW.id, left(trim(coalesce(NEW.raw_user_meta_data->>'display_name', '')), 100)) ON CONFLICT (id) DO NOTHING; RETURN NEW; END; $$;
+REVOKE ALL ON FUNCTION public.create_skymood_profile() FROM PUBLIC, anon, authenticated;
+CREATE TRIGGER create_skymood_profile AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION public.create_skymood_profile();
+INSERT INTO public.profiles(id, display_name) SELECT id, left(trim(coalesce(raw_user_meta_data->>'display_name','')),100) FROM auth.users ON CONFLICT (id) DO NOTHING;

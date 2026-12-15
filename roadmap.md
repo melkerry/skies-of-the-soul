@@ -11,5 +11,8 @@
 - [x] Connect planner navigation and account access without changing the local diary.
 - [x] Verify planner rules, persistence, and desktop/mobile use with a temporary test account.
 
-## Earlier account diary request
-- [ ] Finish connecting the existing diary account-sync UI and verify cross-device diary sync (separate from planner scope).
+## Accounts and diary sync
+- [ ] Finish and verify private cross-device diary sync, local-entry merging, conflicts, and deletions.
+- [ ] Move planner account forms to a dedicated mobile-friendly account page.
+- [ ] Store private user names, validate account forms, and add password visibility and recovery.
+- [ ] Confirm the user’s sign-in method and verify the chosen flow.

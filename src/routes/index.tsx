@@ -40,6 +40,8 @@ import {
 } from "@/lib/skymood";
 import { WeatherIcon } from "@/components/WeatherIcon";
 import { WeatherScene } from "@/components/WeatherScene";
+import { useDiarySession } from "@/components/DiarySession";
+import { supabase } from "@/integrations/supabase/client";
 import { usePlannerSession } from "@/components/PlannerSession";
 import { fetchPlanner } from "@/lib/planner.functions";
 import { calendarPlansForDate } from "@/lib/planner";
@@ -86,8 +88,7 @@ function toggleTag(tags: string[], tag: string): string[] {
 }
 
 function SkyMoodApp() {
-  const [entries, setEntries] = useState<SkyEntry[]>([]);
-  const [ready, setReady] = useState(false);
+  const { entries, ready, status: syncStatus, update: setEntries, retry: retrySync } = useDiarySession();
   const [selectedMood, setSelectedMood] = useState<MoodId>("sunny");
   const [note, setNote] = useState("");
   const [tags, setTags] = useState<string[]>([]);
@@ -127,32 +128,15 @@ function SkyMoodApp() {
   const memoryPlans = calendarPlansForDate(plannerData, memoryDate ?? '');
   const futureMemory = !!memoryDate && memoryDate > todayKey;
 
-  useEffect(() => {
-    let stored: SkyEntry[] | null = null;
-    try {
-      stored = parseSkyEntries(window.localStorage.getItem(SKYMOOD_STORAGE_KEY));
-    } catch {
-      stored = null;
-    }
-    const initialEntries = stored ?? createSampleEntries();
-    setEntries(initialEntries);
-    const savedToday = initialEntries.find((entry) => entry.date === toDateKey(new Date()));
-    if (savedToday) {
-      setSelectedMood(savedToday.mood);
-      setNote(savedToday.note);
-      setTags(savedToday.tags);
-    }
-    setReady(true);
-  }, []);
-
+  const loadedOwner = useRef<string | null | undefined>(undefined);
   useEffect(() => {
     if (!ready) return;
-    try {
-      window.localStorage.setItem(SKYMOOD_STORAGE_KEY, JSON.stringify(entries));
-    } catch {
-      toast.error("This browser is out of storage. Export your journal to keep it safe.");
-    }
-  }, [entries, ready]);
+    if (loadedOwner.current === (user?.id ?? null)) return;
+    loadedOwner.current = user?.id ?? null;
+    const saved = entries.find(entry => entry.date === todayKey);
+    setSelectedMood(saved?.mood ?? 'sunny'); setNote(saved?.note ?? ''); setTags(saved?.tags ?? []);
+    closeMemory();
+  }, [ready, user?.id, entries, todayKey]);
 
   useEffect(() => {
     if (soundOn) ambience.current?.setMood(activeMood);
@@ -280,7 +264,7 @@ function SkyMoodApp() {
   function deleteMemory() {
     if (!memoryDate) return;
     const deletedDate = memoryDate;
-    setEntries((current) => current.filter((entry) => entry.date !== deletedDate));
+    setEntries((current) => user ? current.map(entry => entry.date === deletedDate ? { ...entry, deletedAt: new Date().toISOString(), updatedAt: new Date().toISOString() } : entry) : current.filter((entry) => entry.date !== deletedDate));
     if (deletedDate === todayKey) {
       setNote("");
       setTags([]);
@@ -362,6 +346,10 @@ function SkyMoodApp() {
       </nav>
 
       <main className="main-content">
+        <div className="planner-account-strip diary-account-strip">
+          <span role="status">{!ready ? 'Gathering your skies…' : !user ? 'Your diary stays on this device. Sign in to sync.' : syncStatus === 'synced' ? 'Your skies are synced' : syncStatus === 'error' ? 'Sync needs attention. Your changes are saved on this device.' : 'Syncing your skies…'}</span>
+          {user ? <div className="planner-account-actions"><button className="soft-button" onClick={retrySync}>{syncStatus === 'error' ? 'Retry sync' : 'Sync now'}</button><button className="text-button" onClick={async () => { const { error } = await supabase.auth.signOut(); if (error) toast.error('Could not sign out. Please try again.'); }}>Sign out</button></div> : <Link to="/auth" className="soft-button">Sign in / Create account</Link>}
+        </div>
         <section className="intro" aria-labelledby="check-in-heading">
           <div>
             <p className="eyebrow">

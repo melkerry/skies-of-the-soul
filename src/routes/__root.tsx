@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "../components/ui/sonner";
+import { DiarySession } from "../components/DiarySession";
 import { PlannerSession } from "../components/PlannerSession";
 
 function NotFoundComponent() {
@@ -131,7 +132,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <PlannerSession><Outlet /></PlannerSession>
+      <PlannerSession><DiarySession><Outlet /></DiarySession></PlannerSession>
       <Toaster position="bottom-center" richColors closeButton />
     </QueryClientProvider>
   );

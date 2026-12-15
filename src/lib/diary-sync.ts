@@ -1,4 +1,4 @@
-import type { MoodId, SkyEntry } from "./skymood";
+import { SKY_TAGS, type MoodId, type SkyEntry } from "./skymood";
 
 export type DiarySyncStatus = "local" | "syncing" | "synced" | "error";
 
@@ -6,8 +6,9 @@ export interface DiaryEntryInput {
   date: string;
   mood: MoodId;
   note: string;
-  tags: string[];
+  tags: (typeof SKY_TAGS)[number]["id"][];
   updatedAt: string;
+  deletedAt: string | null;
 }
 
 export function toDiaryEntryInput(entry: SkyEntry): DiaryEntryInput {
@@ -15,8 +16,9 @@ export function toDiaryEntryInput(entry: SkyEntry): DiaryEntryInput {
     date: entry.date,
     mood: entry.mood,
     note: entry.note,
-    tags: entry.tags,
+    tags: SKY_TAGS.filter(tag => entry.tags.includes(tag.id)).map(tag => tag.id),
     updatedAt: entry.updatedAt,
+    deletedAt: entry.deletedAt ?? null,
   };
 }
 
@@ -31,7 +33,7 @@ export function mergeDiaryEntries(...groups: SkyEntry[][]): SkyEntry[] {
   for (const group of groups) {
     for (const entry of group) {
       const existing = byDate.get(entry.date);
-      if (!existing || entry.updatedAt > existing.updatedAt) {
+      if (!existing || Date.parse(entry.updatedAt) > Date.parse(existing.updatedAt)) {
         byDate.set(entry.date, entry);
       }
     }
@@ -46,6 +48,6 @@ export function entriesNeedingUpload(merged: SkyEntry[], remote: SkyEntry[]): Sk
   return merged.filter((entry) => {
     if (entry.isSample) return false;
     const remoteEntry = remoteByDate.get(entry.date);
-    return !remoteEntry || entry.updatedAt > remoteEntry.updatedAt;
+    return !remoteEntry || Date.parse(entry.updatedAt) > Date.parse(remoteEntry.updatedAt);
   });
 }

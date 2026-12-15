@@ -17,6 +17,7 @@ export type Database = {
       mood_entries: {
         Row: {
           created_at: string
+          deleted_at: string | null
           entry_date: string
           id: string
           mood: string
@@ -28,6 +29,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          deleted_at?: string | null
           entry_date: string
           id?: string
           mood: string
@@ -38,6 +40,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          deleted_at?: string | null
           entry_date?: string
           id?: string
           mood?: string
@@ -187,6 +190,22 @@ export type Database = {
           task_date?: string
           title?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          display_name: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          display_name?: string
+          id: string
+        }
+        Update: {
+          display_name?: string
+          id?: string
         }
         Relationships: []
       }

@@ -15,6 +15,20 @@
       "when": 1797124885041,
       "tag": "0001_add_private_digital_planner",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797317233740,
+      "tag": "0002_safe_diary_sync_conflicts",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797317340776,
+      "tag": "0003_private_account_names",
+      "breakpoints": true
     }
   ]
 }

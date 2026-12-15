@@ -63,6 +63,7 @@ export interface SkyEntry {
   createdAt: string;
   updatedAt: string;
   isSample: boolean;
+  deletedAt?: string | null;
 }
 
 export const SKYMOOD_STORAGE_KEY = "skymood.entries.v1";
@@ -215,6 +216,7 @@ function sanitizeEntry(value: unknown): SkyEntry | null {
     createdAt: typeof candidate.createdAt === "string" ? candidate.createdAt : now,
     updatedAt: typeof candidate.updatedAt === "string" ? candidate.updatedAt : now,
     isSample: candidate.isSample === true,
+    deletedAt: typeof candidate.deletedAt === "string" ? candidate.deletedAt : null,
   };
 }
 
