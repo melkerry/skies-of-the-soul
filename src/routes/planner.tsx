@@ -8,7 +8,6 @@ import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { WeatherIcon } from '@/components/WeatherIcon';
 import { WeatherScene } from '@/components/WeatherScene';
-import { PlannerAccount } from '@/components/PlannerAccount';
 import { usePlannerSession } from '@/components/PlannerSession';
 import { supabase } from '@/integrations/supabase/client';
 import { fromDateKey, toDateKey } from '@/lib/skymood';
@@ -45,7 +44,6 @@ function PlannerPage() {
   const save = useServerFn(savePlannerItem);
   const remove = useServerFn(deletePlannerItem);
   const checkIn = useServerFn(setHabitCheckIn);
-  const [accountOpen, setAccountOpen] = useState(false);
   const [draft, setDraft] = useState<PlannerInput | null>(null);
   const [confirm, setConfirm] = useState<{ kind: PlannerKind; id: string; title: string } | null>(null);
   const [formError, setFormError] = useState('');
@@ -63,7 +61,7 @@ function PlannerPage() {
   const daysDone = (data?.logs ?? []).filter(log => log.log_date === selectedDate).length;
   const changeDate = (date: string) => void navigate({ search: { date }, replace:true });
   function openDraft(value: PlannerInput) {
-    if (!user) { setAccountOpen(true); return; }
+    if (!user) { void navigate({ to: '/auth' }); return; }
     setFormError(''); setProgress(value.kind === 'goal' ? value.progress : 0); setDraft(value);
   }
   function add(kind: PlannerKind) {
@@ -102,7 +100,7 @@ function PlannerPage() {
       <section className="intro"><div><p className="eyebrow"><Sparkles size={14}/> Small steps, softer days</p><h1>A little plan for<br/>a brighter day.</h1><p className="intro-copy">Make room for what matters. Leave a little room to breathe.</p></div><span className="planner-art"><WeatherIcon mood="breezy" /></span></section>
       <div className="planner-account-strip">
         <span><Cloud size={18}/>{!ready ? 'Checking your account…' : user ? query.isError ? 'Could not load your planner' : query.isFetching || busy ? 'Updating your planner…' : 'Your private cloud planner' : 'Keep your plans with you, wherever you go.'}</span>
-        {user ? <div className="planner-account-actions"><span className="planner-email">{user.email}</span><button className="text-button" disabled={busy} onClick={() => void query.refetch()}>Refresh</button><button className="soft-button" disabled={busy} onClick={() => void signOut()}><LogOut size={14}/> Sign out</button></div> : <button className="soft-button" disabled={!ready} onClick={() => setAccountOpen(true)}>Sign in / Create account</button>}
+        {user ? <div className="planner-account-actions"><span className="planner-email">{user.email}</span><button className="text-button" disabled={busy} onClick={() => void query.refetch()}>Refresh</button><button className="soft-button" disabled={busy} onClick={() => void signOut()}><LogOut size={14}/> Sign out</button></div> : <Link className="soft-button" to="/auth">Sign in / Create account</Link>}
       </div>
       {query.isError && user && <p className="planner-error" role="alert">Your planner could not be loaded. Refresh to try again; no changes have been lost.</p>}
       <section className="planner-toolbar" aria-label="Planner dates"><div className="planner-date-controls"><button className="icon-button" aria-label="Previous day" onClick={() => changeDate(shiftDate(selectedDate,-1))}><ChevronLeft size={18}/></button><label className="planner-date-label"><CalendarDays size={18}/><input type="date" aria-label="Planner date" value={hydrated ? selectedDate : ''} onChange={event => { if(plannerDate.safeParse(event.target.value).success) changeDate(event.target.value); }}/></label><button className="icon-button" aria-label="Next day" onClick={() => changeDate(shiftDate(selectedDate,1))}><ChevronRight size={18}/></button><button className="soft-button" onClick={() => changeDate(today)}>Today</button></div><span>{completed} of {tasks.length} tasks done · {daysDone} habits checked</span></section>
@@ -126,7 +124,6 @@ function PlannerPage() {
       </>}
       <footer className="planner-footer">Your pace is the right pace. <Sparkles size={14}/></footer>
     </main>
-    <PlannerAccount open={accountOpen} onOpenChange={setAccountOpen}/>
     <Dialog.Root open={!!draft && !!user} onOpenChange={open => { if(!open && !saving.isPending) setDraft(null); }}><Dialog.Portal><Dialog.Overlay className="memory-overlay"/><Dialog.Content className="memory-dialog planner-dialog"><Dialog.Close className="dialog-close" aria-label="Close planner item" disabled={saving.isPending}><X size={18}/></Dialog.Close><p className="eyebrow">A little space for what matters</p><Dialog.Title>{draft?.id ? 'Edit' : 'Add'} {draft ? labels[draft.kind] : 'item'}</Dialog.Title><Dialog.Description>{draft?.kind === 'habit' ? 'Make it a small daily ritual you can check in on.' : 'Make a plan that feels good for you.'}</Dialog.Description>
       {draft && <form className="planner-form" onSubmit={submit}><label htmlFor="plan-title">Title</label><input id="plan-title" name="title" defaultValue={draft.title} maxLength={160} required autoFocus placeholder={draft.kind === 'habit' ? 'e.g. Take a little walk' : 'What would you like to do?'}/>{draft.kind !== 'habit' && <><label htmlFor="plan-date">{draft.kind === 'goal' ? 'Target date' : 'Date'}</label><input id="plan-date" name="date" type="date" defaultValue={draft.date} required/></>}{draft.kind === 'task' && <><label htmlFor="plan-priority">Priority</label><select name="priority" id="plan-priority" defaultValue={draft.priority}><option value="normal">Normal</option><option value="important">Important</option></select></>}{draft.kind === 'event' && <div className="planner-time-fields"><label>Start time<input name="start" type="time" defaultValue={draft.start} required/></label><label>End time<input name="end" type="time" defaultValue={draft.end} required/></label></div>}{draft.kind === 'goal' && <><label htmlFor="plan-progress">Progress — {progress}%</label><input id="plan-progress" type="range" min={0} max={100} step={5} value={progress} onChange={event => setProgress(Number(event.target.value))}/></>}{formError && <p role="alert" className="planner-error">{formError}</p>}<button className="save-button" disabled={saving.isPending}>{saving.isPending ? 'Saving…' : 'Save plan'}</button></form>}
     </Dialog.Content></Dialog.Portal></Dialog.Root>

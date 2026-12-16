@@ -2496,6 +2496,340 @@ textarea:focus {
   .calendar-plan-count { font-size: .52rem; }
 }
 
+/* Centered account page */
+.auth-app {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+}
+
+.auth-header {
+  align-items: center;
+}
+
+.auth-header .diary-planner-nav {
+  margin: 0;
+}
+
+.auth-main {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: grid;
+  flex: 1;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  padding: 42px 20px 56px;
+}
+
+.auth-card {
+  width: min(460px, 100%);
+  padding: 34px;
+  border-radius: 30px;
+  text-align: center;
+}
+
+.account-hero-icon {
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 20px;
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  box-shadow: var(--shadow-lift);
+}
+
+.auth-card .eyebrow {
+  justify-content: center;
+  margin-bottom: 10px;
+  color: var(--muted-foreground);
+}
+
+.auth-card h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 6vw, 2.35rem);
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+}
+
+.auth-description {
+  max-width: 350px;
+  margin: 12px auto 24px;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.auth-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 24px;
+  padding: 5px;
+  border: 1px solid var(--glass-border);
+  border-radius: 15px;
+  background: var(--glass-soft);
+}
+
+.auth-mode-tabs button {
+  min-height: 42px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.auth-mode-tabs button.is-active {
+  background: var(--glass-strong);
+  color: var(--foreground);
+  box-shadow: var(--shadow-lift);
+}
+
+.auth-form {
+  display: grid;
+  gap: 9px;
+  text-align: left;
+}
+
+.auth-form > label,
+.auth-password-label label {
+  margin-top: 7px;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.optional-label {
+  color: var(--muted-foreground);
+  font-weight: 600;
+}
+
+.auth-input-wrap {
+  min-width: 0;
+  min-height: 49px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  background: var(--field);
+  color: var(--muted-foreground);
+  transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+
+.auth-input-wrap:focus-within {
+  border-color: var(--accent-strong);
+  background: var(--glass-strong);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.auth-input-wrap input {
+  width: 100%;
+  min-width: 0;
+  height: 47px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 0.88rem;
+}
+
+.auth-input-wrap input:focus-visible {
+  outline: 0;
+}
+
+.auth-input-wrap input::placeholder {
+  color: var(--muted-foreground);
+  opacity: 0.7;
+}
+
+.password-toggle {
+  width: 34px;
+  height: 38px;
+  display: grid;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+}
+
+.auth-password-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.forgot-link {
+  margin-top: 7px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent-deep);
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.account-main-button {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.auth-message {
+  margin: 8px 0 0;
+  padding: 11px 13px;
+  border-radius: 12px;
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.auth-error {
+  border: 1px solid var(--destructive);
+  background: var(--secondary);
+  color: var(--destructive);
+}
+
+.auth-notice {
+  border: 1px solid var(--accent-strong);
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+
+.account-privacy,
+.auth-footnote {
+  color: var(--muted-foreground);
+  font-size: 0.7rem;
+  line-height: 1.55;
+}
+
+.account-privacy {
+  margin: 18px 0 0;
+}
+
+.auth-footnote {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.auth-form > .text-button,
+.auth-signed-in > .text-button {
+  justify-self: center;
+  margin-top: 7px;
+}
+
+.auth-code-input {
+  width: 100%;
+  height: 58px;
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  background: var(--field);
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.35em;
+  text-align: center;
+}
+
+.auth-signed-in .sync-status-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0;
+  padding: 15px;
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  text-align: left;
+}
+
+.sync-status-card strong,
+.sync-status-card small {
+  display: block;
+}
+
+.sync-status-card small {
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+  color: var(--muted-foreground);
+}
+
+.auth-destination-buttons {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.auth-destination-buttons .soft-button {
+  min-height: 44px;
+}
+
+.auth-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 200px;
+  margin: 0;
+  color: var(--muted-foreground);
+}
+
+.spin {
+  animation: account-spin 1s linear infinite;
+}
+
+@keyframes account-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 700px) {
+  .auth-header {
+    flex-direction: column;
+    gap: 17px;
+  }
+
+  .auth-header .brand-tagline {
+    display: block;
+  }
+
+  .auth-main {
+    place-content: start center;
+    padding: 30px 16px 40px;
+  }
+
+  .auth-card {
+    padding: 27px 22px;
+    border-radius: 25px;
+  }
+}
+
+@media (max-width: 390px) {
+  .auth-header .diary-planner-nav {
+    width: 100%;
+  }
+
+  .auth-header .diary-planner-nav .soft-button {
+    flex: 1;
+  }
+
+  .auth-card {
+    padding: 24px 17px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -12,7 +12,8 @@
 - [x] Verify planner rules, persistence, and desktop/mobile use with a temporary test account.
 
 ## Accounts and diary sync
-- [ ] Finish and verify private cross-device diary sync, local-entry merging, conflicts, and deletions.
-- [ ] Move planner account forms to a dedicated mobile-friendly account page.
-- [ ] Store private user names, validate account forms, and add password visibility and recovery.
-- [ ] Confirm the user’s sign-in method and verify the chosen flow.
+- [x] Finish and verify private cross-device diary sync, local-entry merging, conflicts, and deletions.
+- [x] Move planner account forms to a dedicated mobile-friendly account page.
+- [x] Store private user names, validate account forms, and add password visibility and recovery.
+- [x] Confirm mobile numbers with SMS as the chosen sign-in method and retain existing email-account support.
+- [ ] Verify SMS delivery and mobile account creation after Phone sign-in and an SMS provider are enabled in Auth settings.

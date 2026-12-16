@@ -33,6 +33,21 @@ describe("account diary merging", () => {
     expect(mergeDiaryEntries(remote, cached)[0]?.id).toBe("cloud-id");
   });
 
+  it("keeps a newer deletion instead of resurrecting an older device edit", () => {
+    const edited = entry("2026-12-11", "2026-12-11T10:00:00.000Z", "rain");
+    const deleted = { ...entry("2026-12-11", "2026-12-11T11:00:00.000Z"), deletedAt: "2026-12-11T11:00:00.000Z" };
+
+    expect(mergeDiaryEntries([edited], [deleted])[0]?.deletedAt).toBe("2026-12-11T11:00:00.000Z");
+    expect(mergeDiaryEntries([deleted], [edited])[0]?.deletedAt).toBe("2026-12-11T11:00:00.000Z");
+  });
+
+  it("uploads a deletion that is newer than the cloud entry", () => {
+    const remote = [entry("2026-12-11", "2026-12-11T10:00:00.000Z")];
+    const deleted = { ...entry("2026-12-11", "2026-12-11T11:00:00.000Z"), deletedAt: "2026-12-11T11:00:00.000Z" };
+
+    expect(entriesNeedingUpload([deleted], remote)).toHaveLength(1);
+  });
+
   it("uploads only non-sample entries that are missing or newer in the cloud", () => {
     const remote = [
       entry("2026-12-01", "2026-12-01T10:00:00.000Z"),
