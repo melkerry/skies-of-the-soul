@@ -32,3 +32,4 @@ use the editor.
 - SkyMood is a client-only, single-page diary: keep journal data in localStorage and Web Audio behind browser event/effect boundaries so SSR remains deterministic and no backend is required.
 - Planner calendar summaries derive from the same authenticated planner reads and share the ['planner', userId] cache prefix, so edits invalidate both views without duplicating records; diary storage remains unchanged.
 - Mount PlannerSession once inside the root QueryClientProvider so both public pages share account state without exposing signed-out planner data.
+- PlannerSession owns a single private per-user planner broadcast subscription; data-free statement triggers notify all five planner tables, and invalidation uses ['planner', userId] so planner and calendar refresh together without exposing delete payloads.

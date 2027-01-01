@@ -31,7 +31,7 @@ const shortDay = new Intl.DateTimeFormat('en-US', { weekday:'short' });
 
 function PlannerPage() {
   const hydrated = useHydrated();
-  const { user, ready } = usePlannerSession();
+  const { user, ready, syncStatus } = usePlannerSession();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const today = hydrated ? toDateKey(new Date()) : '2000-01-01';
@@ -99,7 +99,7 @@ function PlannerPage() {
     <main className="main-content planner-main">
       <section className="intro"><div><p className="eyebrow"><Sparkles size={14}/> Small steps, softer days</p><h1>A little plan for<br/>a brighter day.</h1><p className="intro-copy">Make room for what matters. Leave a little room to breathe.</p></div><span className="planner-art"><WeatherIcon mood="breezy" /></span></section>
       <div className="planner-account-strip">
-        <span><Cloud size={18}/>{!ready ? 'Checking your account…' : user ? query.isError ? 'Could not load your planner' : query.isFetching || busy ? 'Updating your planner…' : 'Your private cloud planner' : 'Keep your plans with you, wherever you go.'}</span>
+        <span role="status"><Cloud size={18}/>{!ready ? 'Checking your account…' : user ? query.isError ? 'Could not load your planner' : query.isFetching || busy ? 'Updating your planner…' : syncStatus === 'live' ? 'Your private planner · Live sync on' : syncStatus === 'offline' ? 'You’re offline · Reconnect to sync your plans' : 'Your private planner · Connecting live sync…' : 'Keep your plans with you, wherever you go.'}</span>
         {user ? <div className="planner-account-actions"><span className="planner-email">{user.email}</span><button className="text-button" disabled={busy} onClick={() => void query.refetch()}>Refresh</button><button className="soft-button" disabled={busy} onClick={() => void signOut()}><LogOut size={14}/> Sign out</button></div> : <Link className="soft-button" to="/auth">Sign in / Create account</Link>}
       </div>
       {query.isError && user && <p className="planner-error" role="alert">Your planner could not be loaded. Refresh to try again; no changes have been lost.</p>}

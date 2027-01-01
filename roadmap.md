@@ -17,3 +17,8 @@
 - [x] Store private user names, validate account forms, and add password visibility and recovery.
 - [x] Replace SMS account flows with email and password; verify form requests, confirmation states, recovery links, and mobile layout.
 - [ ] Turn off Phone sign-in in Lovable Cloud settings (requires the owner’s settings change; no agent tool supports it).
+
+## Cross-device planner sync
+- [ ] Add private live notifications for every planner change, including deletions and habit check-ins.
+- [ ] Refresh both the planner and diary calendar on notifications and reconnection.
+- [ ] Verify two signed-in devices, account privacy, and sync regression tests.

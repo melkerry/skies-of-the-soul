@@ -29,6 +29,13 @@
       "when": 1797317340776,
       "tag": "0003_private_account_names",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798813081889,
+      "tag": "0004_private_planner_sync_notifications",
+      "breakpoints": true
     }
   ]
 }
