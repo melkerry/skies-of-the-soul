@@ -15,5 +15,5 @@
 - [x] Finish and verify private cross-device diary sync, local-entry merging, conflicts, and deletions.
 - [x] Move planner account forms to a dedicated mobile-friendly account page.
 - [x] Store private user names, validate account forms, and add password visibility and recovery.
-- [x] Confirm mobile numbers with SMS as the chosen sign-in method and retain existing email-account support.
-- [ ] Verify SMS delivery and mobile account creation after Phone sign-in and an SMS provider are enabled in Auth settings.
+- [x] Replace SMS account flows with email and password; verify form requests, confirmation states, recovery links, and mobile layout.
+- [ ] Turn off Phone sign-in in Lovable Cloud settings (requires the owner’s settings change; no agent tool supports it).

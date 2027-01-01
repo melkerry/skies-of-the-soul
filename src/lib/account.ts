@@ -12,3 +12,7 @@ export function optionalEmail(value: string): string | null | undefined {
 export function validNewPassword(value: string): boolean {
   return value.length >= 8;
 }
+
+export function requiredEmail(value: string): string | null {
+  return optionalEmail(value) ?? null;
+}

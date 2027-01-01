@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { normalizePhone, optionalEmail, validNewPassword } from "@/lib/account";
+import { normalizePhone, optionalEmail, requiredEmail, validNewPassword } from "@/lib/account";
 
 describe("account form rules", () => {
   it("accepts an international mobile number and removes formatting", () => {
@@ -13,6 +13,13 @@ describe("account form rules", () => {
     expect(optionalEmail(" ")).toBeUndefined();
     expect(optionalEmail("mel@example.com")).toBe("mel@example.com");
     expect(optionalEmail("not-an-email")).toBeNull();
+  });
+
+  it("requires a valid email for password accounts, not a mobile number", () => {
+    expect(requiredEmail(" ")).toBeNull();
+    expect(requiredEmail("+14155550132")).toBeNull();
+    expect(requiredEmail("not-an-email")).toBeNull();
+    expect(requiredEmail(" mel@example.com ")).toBe("mel@example.com");
   });
 
   it("requires at least eight characters for a new password", () => {
